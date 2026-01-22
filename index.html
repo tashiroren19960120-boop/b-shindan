@@ -488,8 +488,8 @@ function renderQuestions(){
 
 function getAnswers(){
   const ans = [];
-  for(let i=0;i<QUESTIONS.length;i++){
-    const el = document.querySelector(\`input[name="q\${i}"]:checked\`);
+  for(let i = 0; i < QUESTIONS.length; i++){
+    const el = document.querySelector(`input[name="q${i}"]:checked`);
     ans.push(el ? Number(el.value) : null);
   }
   return ans;
@@ -500,12 +500,15 @@ function showResult(winnerKey, totals){
 
   document.getElementById("resultTypeName").textContent = t.name;
   document.getElementById("resultTypeName2").textContent = t.name;
-  document.getElementById("resultImg").src = t.img;
-  document.getElementById("resultImg").alt = t.name;
+
+  const img = document.getElementById("resultImg");
+  img.src = t.img;
+  img.alt = t.name;
+
   document.getElementById("resultCatch").textContent = t.catch;
   document.getElementById("resultDesc").textContent = DESC[winnerKey];
 
-  // バー
+  // 割合バー表示
   const pct = calcPercent(totals);
   const rows = [
     ["セカイさん型","S"],
@@ -515,18 +518,23 @@ function showResult(winnerKey, totals){
     ["あすかさん型","A"],
     ["ヘムヘム型","M"],
   ];
+
   const bars = document.getElementById("bars");
   bars.innerHTML = "";
-  rows.forEach(([name,k]) => {
+
+  rows.forEach(([name, key]) => {
     const row = document.createElement("div");
     row.className = "bar-row";
     row.innerHTML = `
-      <div class="bar-name">${name}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct[k]}%"></div></div>
-      <div class="bar-val">${pct[k]}%</div>
+      <span class="bar-label">${name}</span>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:${pct[key]}%"></div>
+      </div>
+      <span class="bar-val">${pct[key]}%</span>
     `;
     bars.appendChild(row);
   });
+}
 
   // 画面切替
   document.getElementById("screenQuiz").classList.add("hidden");
