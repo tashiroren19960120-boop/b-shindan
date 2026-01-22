@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🟣 コンカフェ界隈（B界隈）性格診断</title>
+
+  <!-- 豆腐防止：日本語フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b0b10; --text:#f2f2f6; --muted:#b8b8c7; --line:rgba(255,255,255,.10);
+      --pill:rgba(255,255,255,.08); --shadow: 0 18px 60px rgba(0,0,0,.55); --radius: 18px; --max: 980px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family:"Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(168,85,247,.18), transparent 55%),
+        radial-gradient(900px 600px at 90% 10%, rgba(59,130,246,.12), transparent 50%),
+        var(--bg);
+      color:var(--text); line-height:1.7;
+    }
+    .wrap{ max-width:var(--max); margin:0 auto; padding:20px 14px 56px; }
+    .topbar{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0 16px; border-bottom:1px solid var(--line); margin-bottom:14px; }
+    .brand{ font-weight:900; letter-spacing:.02em; }
+    .badge{ font-size:12px; color:var(--muted); background:var(--pill); border:1px solid var(--line); padding:6px 10px; border-radius:999px; }
+
+    .card{ background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border:1px solid var(--line);
+      border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .section{ padding:16px; }
+    .section + .section{ border-top:1px solid var(--line); }
+
+    .h1{ font-size:22px; font-weight:900; margin:0 0 6px; line-height:1.25; }
+    .sub{ color:var(--muted); font-size:13px; margin:0 0 14px; }
+    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:10px 12px; border-radius:12px; border:1px solid var(--line);
+      background:rgba(255,255,255,.04); color:var(--text); text-decoration:none; font-weight:900; cursor:pointer;
+    }
+    .btn:hover{ background:rgba(255,255,255,.07); }
+    .btn.primary{ background:rgba(168,85,247,.18); border-color:rgba(168,85,247,.35); }
+    .btn.danger{ background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.28); }
+
+    /* 質問 */
+    .q{ padding:14px; border:1px solid var(--line); border-radius:16px; background:rgba(0,0,0,.12); }
+    .q + .q{ margin-top:12px; }
+    .qtitle{ font-weight:900; margin:0 0 8px; }
+    .qtext{ margin:0 0 10px; color:var(--text); }
+    .choices{ display:grid; gap:8px; }
+    .choice{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px; border:1px solid var(--line); border-radius:12px;
+      background:rgba(255,255,255,.03); cursor:pointer; user-select:none;
+    }
+    .choice input{ transform:scale(1.1); }
+    .choice span{ font-weight:700; }
+    .small{ font-size:12.5px; color:var(--muted); }
+
+    /* 結果 */
+    .hero{ display:grid; grid-template-columns: 320px 1fr; gap:14px; padding:16px; }
+    @media(max-width:840px){ .hero{ grid-template-columns:1fr; } }
+    .avatar{ position:relative; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.02); padding:14px; display:flex; justify-content:center; }
+    .avatar img{ width:100%; max-width:260px; height:auto; border-radius:14px; background:#fff; display:block; }
+    .type-pill{ position:absolute; left:14px; right:14px; bottom:14px; display:flex; justify-content:center; }
+    .type-pill span{ font-weight:900; padding:10px 14px; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px); }
+
+    .title{ font-size:26px; font-weight:900; margin:0 0 8px; line-height:1.25; }
+    .catch{ display:inline-block; font-weight:900; background:var(--pill); border:1px solid var(--line); padding:10px 12px; border-radius:14px; margin-top:6px; }
+    .box{ border:1px solid var(--line); border-radius:16px; background:rgba(0,0,0,.12); padding:14px; }
+    .box + .box{ margin-top:12px; }
+    .label{ font-weight:900; color:var(--muted); font-size:12px; letter-spacing:.08em; margin:0 0 8px; }
+
+    .bars{ display:flex; flex-direction:column; gap:10px; }
+    .bar-row{ display:grid; grid-template-columns: 110px 1fr 46px; gap:10px; align-items:center; }
+    .bar-name{ font-weight:800; }
+    .bar-track{ height:10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid var(--line); overflow:hidden; }
+    .bar-fill{ height:100%; width:0%; border-radius:999px; background:rgba(255,255,255,.55); }
+    .bar-val{ text-align:right; color:var(--muted); font-weight:800; font-variant-numeric: tabular-nums; }
+
+    .footer{ text-align:center; color:var(--muted); padding:18px 10px 6px; font-weight:800; }
+
+    .hidden{ display:none !important; }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">🟣 コンカフェ界隈（B界隈）性格診断</div>
+    <div class="badge">5択 / 16問 / メインタイプのみ</div>
+  </div>
+
+  <!-- 診断画面 -->
+  <main id="screenQuiz" class="card">
+    <div class="section">
+      <div class="h1">質問に答えると、あなたのタイプが出ます</div>
+      <p class="sub">回答：5（かなりそう思う）〜1（かなりそう思わない）</p>
+      <div class="small">※内輪企画です。正確性より納得感・空気優先。</div>
+    </div>
+
+    <div class="section" id="questions"></div>
+
+    <div class="section">
+      <div class="btnrow">
+        <button class="btn primary" id="btnResult">結果を見る</button>
+        <button class="btn danger" id="btnReset">全回答リセット</button>
+      </div>
+      <div class="small" id="warn" style="margin-top:8px;"></div>
+    </div>
+  </main>
+
+  <!-- 結果画面 -->
+  <main id="screenResult" class="card hidden">
+
+    <section class="hero">
+      <div class="avatar">
+        <img id="resultImg" src="" alt="">
+        <div class="type-pill"><span id="resultTypeName">---</span></div>
+      </div>
+
+      <div>
+        <div class="section" style="padding:0;">
+          <div class="title">あなたのタイプは──<br>【<span id="resultTypeName2">---</span>】です</div>
+          <div class="catch" id="resultCatch">---</div>
+        </div>
+
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="btn" id="btnBack">回答に戻る</button>
+          <button class="btn primary" id="btnShare">結果リンクをコピー</button>
+        </div>
+        <div class="small" id="shareInfo" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <div class="section">
+      <div class="box">
+        <div class="label">TYPE DESCRIPTION</div>
+        <div id="resultDesc" style="white-space:pre-wrap;"></div>
+      </div>
+
+      <div class="box">
+        <div class="label">TENDENCY (REFERENCE)</div>
+        <div class="bars" id="bars"></div>
+        <div class="small" style="margin-top:10px;">※割合は参考です（混ざり方の目安）。結果はメインタイプのみ。</div>
+      </div>
+
+      <div class="footer">
+        田代さん作ってくれてありがとうと<br>
+        みんなで思うようにしよう！
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+/** ========= 0) 定数 ========= **/
+
+// タイプ表示名（内部キー）
+const TYPES = {
+  S: { key:"sekai",    name:"セカイさん型", img:"./img/type_1.png", catch:"深く考えすぎるくせに、人にはやさしい人" },
+  T: { key:"tasyo",    name:"田代型",       img:"./img/type_6.png", catch:"怖がりだからこそ、場をちゃんと作る人" },
+  H: { key:"hakogawa", name:"箱川型",       img:"./img/type_3.png", catch:"できない自分を、知識と道具で必死に隠す人" },
+  R: { key:"rarumu",   name:"らるむ型",     img:"./img/type_4.png", catch:"感情を制御できず、周囲に撒き散らす人" },
+  A: { key:"asuka",    name:"あすかさん型", img:"./img/type_5.png", catch:"考える速さで、常識を置き去りにする人" },
+  M: { key:"hemhem",   name:"ヘムヘム型",   img:"./img/type_2.png", catch:"生活は壊すが、筋だけは絶対に曲げない人" },
+};
+
+// 説明文（最終確定文・組み込み済み）
+const DESC = {
+  S: `あなたは、物事を軽く流せないタイプです。
+考え方には一貫性があり、自分の中で大切にしている価値観があります。流行やその場の空気よりも、「自分が納得できるかどうか」を自然と大事にします。
+
+一方で、人に対してはとても丁寧です。優しくて可愛く、気が遣えて素直。マナーもきちんとしていて、相手を雑に扱いません。だからこそ、あなた自身も雑に扱われる場所には長居できません。「自分のことを姫だと思っている」という感覚は、特別扱いを求めるというより、自分を安売りしない自己尊重に近いものです。
+
+家事が苦手だったり、少し物忘れをしてしまうところもありますが、それはあなたの中で思考や感情の世界が大きな比重を占めているからかもしれません。
+
+世界が軽さやノリに流れても、
+あなたは深さを手放さなかった。
+それは、選ばなかったのではなく、
+捨てられなかっただけです。`,
+
+  H: `あなたは知識があります。
+ただし、結果が追いつかないことも多い。
+
+理論や道具、形から入るのは、覚悟というより防御。
+できなかった時に「ちゃんとやっていた自分」を残したい気持ちが強めです。感情も強く、プライドも高いので、現実を直視するのは少し苦手。
+
+釣りではなかなか結果が出ないのに、
+スーパーで魚の切り身を買って「釣れた風」にしてしまうようなところがあります。
+それは誰かを騙したいからではなく、できなかった自分をそのままにしておけないプライドの表れです。
+
+根はいい人ですが、語りが長く、ウンチクが不快になりやすい。
+できない自分を、知識と道具と体裁で必死に守るタイプです。`,
+
+  M: `あなたの生活はかなり破壊的です。
+とにかくタバコが最優先で、1日に4,000本吸う勢い。
+「タバコを吸わないと酒が飲めない」と言い出し、
+喫煙所に酒を持っていくのも、あなたにとっては自然な流れです。
+
+毎日なぜか車中泊。
+不便や不健康を問題だと感じる感覚が薄く、
+将来のことは未来の自分に丸投げしています。
+
+ただし、嘘はつけない。
+その分、信用はできる。
+意外と情にも厚く、不器用ながら人を見捨てません。
+社会ルールには従いませんが、
+自分の中の「筋」だけは絶対に曲げないタイプです。
+
+生活は壊れている。
+でも、タバコと筋だけは手放さない。
+破壊的なのに、なぜか信頼だけは残る人です。`,
+
+  R: `あなたは、面白くてノリがよく、場を一気に盛り上げる力があります。
+一緒にいると楽しく、「いいやつ」だと思われやすいタイプです。
+
+ただし、判断の軸はほぼ感情だけ。
+理論はなく、その場の快・不快で即行動します。
+結果として、言っていることがその時々で変わったり、
+意味のない嘘をついたりします。
+
+それは得をするためでも、
+場をやり過ごすためでもありません。
+深い理由はなく、
+口から出た、というだけの嘘です。
+本人の中では大したことではなく、
+後から振り返っても強い自覚は残りません。
+
+食べ物やお金、人との距離感も感情基準になりやすく、
+食品を大量に残したり、金銭トラブルを起こしたり、
+新人いびりのように、無自覚に人を消耗させてしまうこともあります。
+悪気はありませんが、反省も浅く、同じことを繰り返しがちです。
+
+楽しい。
+でも、近くにいると疲れる。
+感情を制御できず、周囲に撒き散らしながら生きるタイプです。`,
+
+  A: `あなたは、頭の回転がとても速く、機転が利くタイプです。
+知識量というより、状況把握と判断のスピードが異常に早く、
+考えながら喋り、喋りながら次の手を打っています。
+
+その処理速度のせいで、
+話が噛み合っていない相手や、前提がズレている状況に対して、
+一気に論理で刈り取ってしまうことがあります。
+いわゆるロジハラに見えがちですが、
+本人に悪意はなく、ただ最短で話を通したいだけです。
+
+感情がないわけではありません。
+思いやりもありますし、人の気持ちも理解しています。
+ただし、感情を判断基準にはしません。
+可哀想でも、ズレていれば切る。
+優しくはするが、譲らない。
+その割り切りの早さが、周囲を置き去りにします。
+
+恥がなく、勢いがあり、よく喋る。
+失敗しても引きずらず、反省は短く、次に進みます。
+止まらない頭とスピード感で、
+考える前に人生を突破していくタイプです。`,
+
+  T: `あなたは、能力が高いから準備する人ではありません。
+むしろその逆で、怖がりで、失敗したくなくて、雑にできないから準備します。
+
+論理派に見られがちですが、感情は普通に強いタイプです。
+ただ、その感情に振り回されるのが嫌で、
+考える・整える・先に段取りを組むことで、
+感情事故を起こさないようにしています。
+
+向上心は高くなく、正直めんどくさがり。
+突き抜けたい欲もあまりありません。
+でも、面白いことや創作は好きで、
+特に「周りを巻き込んで何かをやる」ことに楽しさを感じます。
+
+観察力はそこそこあり、状況も読める。
+だからこそ、無茶はしないし、
+前に出て壊す役より、
+壊れないように成立させる役に自然と回ります。
+
+目立たない。
+尖らない。
+でも、いないと困る。
+
+怖がりで、準備型で、
+安全圏から楽しさを設計するタイプです。`,
+};
+
+// 質問文（16問）
+const QUESTIONS = [
+  "場の空気が軽すぎると、少し居心地が悪くなる。",
+  "自分が雑に扱われていると感じたら、理由を説明するより距離を取る。",
+  "深く考えすぎて、人生の難易度を自分で上げている気がする。",
+  "感情で動いた結果、後から「なんでこうなった？」と思うことが多い。",
+  "失敗しない方法を考えるのは、わりと得意だと思う。",
+  "理屈や知識を語っているだけで、少し満足してしまうことがある。",
+  "その場のノリで、特に意味のない嘘をついてしまうことがある。",
+  "楽しいことや面白い企画は、一人でやるより人を巻き込んでやりたい。",
+  "できなかった理由を、条件や環境のせいにしてしまうことがある。",
+  "常識やルールよりも、「今の自分の快・不快」を優先することが多い。",
+  "健康や生活リズムより、今の習慣を優先しがちだ。",
+  "話が遠回りだと感じると、途中で結論を出したくなる。",
+  "できなかった事実よりも、「ちゃんとやっていた感」を残したいと思う。",
+  "自分は、雑に扱われていい存在ではないと思っている。",
+  "新人や立場の弱い人に対して、無自覚に強く出てしまうことがある。",
+  "正直、自分は「普通」ではないと思っている。",
+];
+
+// 選択肢（5→1）
+const CHOICES = [
+  {v:5, label:"5：かなりそう思う"},
+  {v:4, label:"4：そう思う"},
+  {v:3, label:"3：どちらでもない"},
+  {v:2, label:"2：そう思わない"},
+  {v:1, label:"1：かなりそう思わない"},
+];
+
+/** ========= 1) 配点表（確定版） =========
+ * 返り値： {S:±, T:±, H:±, R:±, A:±, M:±} の加点
+ */
+function scoreFor(qIndex, answerValue){
+  // answerValue: 1..5
+  const hi = (answerValue >= 4); // 4-5
+  const lo = (answerValue <= 2); // 1-2
+
+  // 全タイプ0で初期化
+  const add = {S:0,T:0,H:0,R:0,A:0,M:0};
+
+  switch(qIndex){
+    case 0: // Q1
+      if(hi){ add.S += 2; }
+      else if(lo){ add.R += 1; add.M += 1; }
+      break;
+
+    case 1: // Q2
+      if(hi){ add.S += 2; }
+      else if(lo){ add.R += 1; }
+      break;
+
+    case 2: // Q3
+      if(hi){ add.S += 2; }
+      else if(lo){ add.A += 1; }
+      break;
+
+    case 3: // Q4
+      if(hi){ add.R += 2; }
+      else if(lo){ add.T += 1; }
+      break;
+
+    case 4: // Q5
+      if(hi){ add.T += 2; }
+      else if(lo){ add.A += 1; }
+      break;
+
+    case 5: // Q6
+      if(hi){ add.H += 2; }
+      else if(lo){ add.S += 1; }
+      break;
+
+    case 6: // Q7
+      if(hi){ add.R += 2; }
+      else if(lo){ add.S += 1; }
+      break;
+
+    case 7: // Q8
+      if(hi){ add.T += 1; add.A += 1; }
+      else if(lo){ add.S += 1; }
+      break;
+
+    case 8: // Q9
+      if(hi){ add.H += 2; }
+      else if(lo){ add.S += 1; }
+      break;
+
+    case 9: // Q10
+      if(hi){ add.R += 1; add.M += 1; }
+      else if(lo){ add.T += 1; }
+      break;
+
+    case 10: // Q11
+      if(hi){ add.M += 2; }
+      else if(lo){ add.T += 1; }
+      break;
+
+    case 11: // Q12
+      if(hi){ add.A += 2; }
+      else if(lo){ add.S += 1; }
+      break;
+
+    case 12: // Q13
+      if(hi){ add.H += 2; }
+      else if(lo){ add.T += 1; }
+      break;
+
+    case 13: // Q14
+      if(hi){ add.S += 2; }
+      else if(lo){ add.R += 1; }
+      break;
+
+    case 14: // Q15
+      if(hi){ add.R += 2; }
+      else if(lo){ add.S += 1; }
+      break;
+
+    case 15: // Q16
+      if(hi){ add.A += 1; add.M += 1; add.S += 1; }
+      else if(lo){ add.T += 1; }
+      break;
+  }
+
+  return add;
+}
+
+/** ========= 2) 集計 ========= **/
+function calcScores(answers){
+  const totals = {S:0,T:0,H:0,R:0,A:0,M:0};
+
+  answers.forEach((val, i) => {
+    const add = scoreFor(i, val);
+    for(const k in totals) totals[k] += add[k];
+  });
+
+  return totals;
+}
+
+/** ========= 3) 同点処理（Q16優先） ========= **/
+function pickWinner(totals, answers){
+  const max = Math.max(...Object.values(totals));
+  const top = Object.keys(totals).filter(k => totals[k] === max);
+
+  if(top.length === 1) return top[0];
+
+  // 同点なら Q16（index 15）の加点側を優先
+  const addQ16 = scoreFor(15, answers[15]); // Q16の加点
+  const preferred = top.filter(k => addQ16[k] > 0);
+
+  if(preferred.length === 1) return preferred[0];
+  if(preferred.length >= 2) return preferred[0]; // まだ同点なら先頭（微調整OK）
+
+  return top[0];
+}
+
+/** ========= 4) 割合（参考） ========= **/
+function calcPercent(totals){
+  const sum = Object.values(totals).reduce((a,b)=>a+b,0);
+  const pct = {S:0,T:0,H:0,R:0,A:0,M:0};
+  if(sum <= 0) return pct;
+
+  let tmp = {};
+  for(const k in totals) tmp[k] = Math.round((totals[k]/sum)*100);
+
+  // 誤差補正（合計を100に）
+  let total = Object.values(tmp).reduce((a,b)=>a+b,0);
+  const order = Object.keys(totals).sort((a,b)=>totals[b]-totals[a]);
+  while(total !== 100){
+    tmp[order[0]] += (total > 100 ? -1 : 1);
+    total = Object.values(tmp).reduce((a,b)=>a+b,0);
+  }
+  return tmp;
+}
+
+/** ========= 5) UI描画 ========= **/
+function renderQuestions(){
+  const root = document.getElementById("questions");
+  root.innerHTML = "";
+
+  QUESTIONS.forEach((text, i) => {
+    const box = document.createElement("div");
+    box.className = "q";
+    box.innerHTML = `
+      <div class="qtitle">Q${i+1}</div>
+      <div class="qtext">${text}</div>
+      <div class="choices">
+        ${CHOICES.map(c => `
+          <label class="choice">
+            <input type="radio" name="q${i}" value="${c.v}" />
+            <span>${c.label}</span>
+          </label>
+        `).join("")}
+      </div>
+    `;
+    root.appendChild(box);
+  });
+}
+
+function getAnswers(){
+  const ans = [];
+  for(let i=0;i<QUESTIONS.length;i++){
+    const el = document.querySelector(\`input[name="q\${i}"]:checked\`);
+    ans.push(el ? Number(el.value) : null);
+  }
+  return ans;
+}
+
+function showResult(winnerKey, totals){
+  const t = TYPES[winnerKey];
+
+  document.getElementById("resultTypeName").textContent = t.name;
+  document.getElementById("resultTypeName2").textContent = t.name;
+  document.getElementById("resultImg").src = t.img;
+  document.getElementById("resultImg").alt = t.name;
+  document.getElementById("resultCatch").textContent = t.catch;
+  document.getElementById("resultDesc").textContent = DESC[winnerKey];
+
+  // バー
+  const pct = calcPercent(totals);
+  const rows = [
+    ["セカイさん型","S"],
+    ["田代型","T"],
+    ["箱川型","H"],
+    ["らるむ型","R"],
+    ["あすかさん型","A"],
+    ["ヘムヘム型","M"],
+  ];
+  const bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  rows.forEach(([name,k]) => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <div class="bar-name">${name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct[k]}%"></div></div>
+      <div class="bar-val">${pct[k]}%</div>
+    `;
+    bars.appendChild(row);
+  });
+
+  // 画面切替
+  document.getElementById("screenQuiz").classList.add("hidden");
+  document.getElementById("screenResult").classList.remove("hidden");
+
+  // URLに結果を残す（リンク化）
+  const url = new URL(location.href);
+  url.searchParams.set("type", t.key);
+  url.searchParams.set("S", totals.S);
+  url.searchParams.set("T", totals.T);
+  url.searchParams.set("H", totals.H);
+  url.searchParams.set("R", totals.R);
+  url.searchParams.set("A", totals.A);
+  url.searchParams.set("M", totals.M);
+  history.replaceState(null, "", url.toString());
+
+  // コピー案内リセット
+  document.getElementById("shareInfo").textContent = "";
+}
+
+function backToQuiz(){
+  document.getElementById("screenResult").classList.add("hidden");
+  document.getElementById("screenQuiz").classList.remove("hidden");
+}
+
+/** ========= 6) シェアリンク ========= **/
+async function copyShareLink(){
+  const url = location.href;
+  try{
+    await navigator.clipboard.writeText(url);
+    document.getElementById("shareInfo").textContent = "リンクをコピーしました。友達に送れます。";
+  }catch{
+    document.getElementById("shareInfo").textContent = "コピーできませんでした。URLを手動でコピーしてください。";
+  }
+}
+
+/** ========= 7) URLから結果復元（結果リンクを開いた時） ========= **/
+function restoreFromUrlIfAny(){
+  const p = new URLSearchParams(location.search);
+  const type = p.get("type");
+  if(!type) return;
+
+  // typeキー→内部キーへ逆引き
+  const winnerKey = Object.keys(TYPES).find(k => TYPES[k].key === type);
+  if(!winnerKey) return;
+
+  const totals = {
+    S: Number(p.get("S")||0),
+    T: Number(p.get("T")||0),
+    H: Number(p.get("H")||0),
+    R: Number(p.get("R")||0),
+    A: Number(p.get("A")||0),
+    M: Number(p.get("M")||0),
+  };
+
+  showResult(winnerKey, totals);
+}
+
+/** ========= 起動 ========= **/
+renderQuestions();
+restoreFromUrlIfAny();
+
+document.getElementById("btnResult").addEventListener("click", () => {
+  const answers = getAnswers();
+  const missing = answers.findIndex(v => v === null);
+  const warn = document.getElementById("warn");
+
+  if(missing !== -1){
+    warn.textContent = `Q${missing+1} が未回答です。`;
+    return;
+  }
+  warn.textContent = "";
+
+  const totals = calcScores(answers);
+  const winner = pickWinner(totals, answers);
+  showResult(winner, totals);
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  document.querySelectorAll("input[type=radio]").forEach(el => el.checked = false);
+  document.getElementById("warn").textContent = "";
+  history.replaceState(null, "", location.pathname);
+});
+
+document.getElementById("btnBack").addEventListener("click", backToQuiz);
+document.getElementById("btnShare").addEventListener("click", copyShareLink);
+</script>
+</body>
+</html>
