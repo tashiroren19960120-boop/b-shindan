@@ -1,672 +1,177 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>🟣 コンカフェ界隈（B界隈）性格診断</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>コンカフェ界隈（B界隈）性格診断</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
-
-  <style>
-    :root{
-      --bg:#0b0b10; --text:#f2f2f6; --muted:#b8b8c7; --line:rgba(255,255,255,.10);
-      --pill:rgba(255,255,255,.08); --shadow: 0 18px 60px rgba(0,0,0,.55); --radius: 18px; --max: 980px;
-    }
-    *{ box-sizing:border-box; }
-    body{
-      margin:0; font-family:"Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(1200px 700px at 20% -10%, rgba(168,85,247,.18), transparent 55%),
-        radial-gradient(900px 600px at 90% 10%, rgba(59,130,246,.12), transparent 50%),
-        var(--bg);
-      color:var(--text); line-height:1.7;
-    }
-    .wrap{ max-width:var(--max); margin:0 auto; padding:20px 14px 56px; }
-    .topbar{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0 16px; border-bottom:1px solid var(--line); margin-bottom:14px; }
-    .brand{ font-weight:900; letter-spacing:.02em; }
-    .badge{ font-size:12px; color:var(--muted); background:var(--pill); border:1px solid var(--line); padding:6px 10px; border-radius:999px; }
-
-    .card{ background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border:1px solid var(--line);
-      border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
-    .section{ padding:16px; }
-    .section + .section{ border-top:1px solid var(--line); }
-
-    .h1{ font-size:22px; font-weight:900; margin:0 0 6px; line-height:1.25; }
-    .sub{ color:var(--muted); font-size:13px; margin:0 0 14px; }
-    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-    .btn{
-      display:inline-flex; align-items:center; justify-content:center; gap:8px;
-      padding:10px 12px; border-radius:12px; border:1px solid var(--line);
-      background:rgba(255,255,255,.04); color:var(--text); text-decoration:none; font-weight:900; cursor:pointer;
-    }
-    .btn:hover{ background:rgba(255,255,255,.07); }
-    .btn.primary{ background:rgba(168,85,247,.18); border-color:rgba(168,85,247,.35); }
-    .btn.danger{ background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.28); }
-
-    .q{ padding:14px; border:1px solid var(--line); border-radius:16px; background:rgba(0,0,0,.12); }
-    .q + .q{ margin-top:12px; }
-    .qtitle{ font-weight:900; margin:0 0 8px; }
-    .qtext{ margin:0 0 10px; color:var(--text); }
-    .choices{ display:grid; gap:8px; }
-    .choice{
-      display:flex; align-items:center; gap:10px;
-      padding:10px 10px; border:1px solid var(--line); border-radius:12px;
-      background:rgba(255,255,255,.03); cursor:pointer; user-select:none;
-    }
-    .choice input{ transform:scale(1.1); }
-    .choice span{ font-weight:700; }
-    .small{ font-size:12.5px; color:var(--muted); }
-
-    .hero{ display:grid; grid-template-columns: 320px 1fr; gap:14px; padding:16px; }
-    @media(max-width:840px){ .hero{ grid-template-columns:1fr; } }
-    .avatar{ position:relative; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.02); padding:14px; display:flex; justify-content:center; }
-    .avatar img{ width:100%; max-width:260px; height:auto; border-radius:14px; background:#fff; display:block; }
-    .type-pill{ position:absolute; left:14px; right:14px; bottom:14px; display:flex; justify-content:center; }
-    .type-pill span{ font-weight:900; padding:10px 14px; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px); }
-
-    .title{ font-size:26px; font-weight:900; margin:0 0 8px; line-height:1.25; }
-    .catch{ display:inline-block; font-weight:900; background:var(--pill); border:1px solid var(--line); padding:10px 12px; border-radius:14px; margin-top:6px; }
-    .box{ border:1px solid var(--line); border-radius:16px; background:rgba(0,0,0,.12); padding:14px; }
-    .box + .box{ margin-top:12px; }
-    .label{ font-weight:900; color:var(--muted); font-size:12px; letter-spacing:.08em; margin:0 0 8px; }
-
-    .bars{ display:flex; flex-direction:column; gap:10px; }
-    .bar-row{ display:grid; grid-template-columns: 110px 1fr 46px; gap:10px; align-items:center; }
-    .bar-name{ font-weight:800; }
-    .bar-track{ height:10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid var(--line); overflow:hidden; }
-    .bar-fill{ height:100%; width:0%; border-radius:999px; background:rgba(255,255,255,.55); }
-    .bar-val{ text-align:right; color:var(--muted); font-weight:800; font-variant-numeric: tabular-nums; }
-
-    .footer{ text-align:center; color:var(--muted); padding:18px 10px 6px; font-weight:800; }
-    .hidden{ display:none !important; }
-  </style>
+<style>
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  background: radial-gradient(ellipse at top, #2a1245, #05020a);
+  color:#fff;
+}
+.container{
+  max-width:640px;
+  margin:auto;
+  padding:24px;
+}
+h1{
+  font-size:20px;
+  margin-bottom:8px;
+}
+.card{
+  background:rgba(255,255,255,0.06);
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:24px;
+}
+.question{
+  margin-bottom:16px;
+}
+.options label{
+  display:block;
+  padding:6px 0;
+}
+button{
+  border:none;
+  border-radius:20px;
+  padding:10px 16px;
+  font-size:14px;
+  cursor:pointer;
+}
+.primary{ background:#7b3fe4; color:#fff;}
+.sub{ background:#444; color:#fff;}
+.hidden{ display:none; }
+img{
+  max-width:100%;
+  border-radius:16px;
+}
+.bar{
+  height:10px;
+  background:#333;
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:8px;
+}
+.bar span{
+  display:block;
+  height:100%;
+  background:#7b3fe4;
+}
+</style>
 </head>
 
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand">🟣 コンカフェ界隈（B界隈）性格診断</div>
-    <div class="badge">5択 / 16問 / メインタイプのみ</div>
-  </div>
+<div class="container">
 
-  <main id="screenQuiz" class="card">
-    <div class="section">
-      <div class="h1">質問に答えると、あなたのタイプが出ます</div>
-      <p class="sub">回答：5（かなりそう思う）〜1（かなりそう思わない）</p>
-      <div class="small">※内輪企画です。正確性より納得感・空気優先。</div>
-    </div>
+<h1>🟣 コンカフェ界隈（B界隈）性格診断</h1>
 
-    <div class="section" id="questions"></div>
+<div id="quiz" class="card"></div>
 
-    <div class="section">
-      <div class="btnrow">
-        <button class="btn primary" id="btnResult">結果を見る</button>
-        <button class="btn danger" id="btnReset">全回答リセット</button>
-      </div>
-      <div class="small" id="warn" style="margin-top:8px;"></div>
-    </div>
-  </main>
+<button class="primary" onclick="showResult()">結果を見る</button>
+<button class="sub" onclick="resetAll()">全回答リセット</button>
 
-  <main id="screenResult" class="card hidden">
-    <section class="hero">
-      <div class="avatar">
-        <img id="resultImg" src="" alt="">
-        <div class="type-pill"><span id="resultTypeName">---</span></div>
-      </div>
+<div id="result" class="card hidden">
+  <h2>あなたのタイプは――</h2>
+  <h1 id="typeName"></h1>
+  <img id="typeImg" src="">
+  <p id="typeCatch"></p>
+  <h3>TYPE DESCRIPTION</h3>
+  <p id="typeDesc"></p>
 
-      <div>
-        <div class="section" style="padding:0;">
-          <div class="title">あなたのタイプは──<br>【<span id="resultTypeName2">---</span>】です</div>
-          <div class="catch" id="resultCatch">---</div>
-        </div>
+  <h3>TENDENCY</h3>
+  <div id="bars"></div>
 
-        <div class="btnrow" style="margin-top:12px;">
-          <button class="btn" id="btnBack">回答に戻る</button>
-          <button class="btn primary" id="btnShare">結果リンクをコピー</button>
-        </div>
-        <div class="small" id="shareInfo" style="margin-top:8px;"></div>
-      </div>
-    </section>
-
-    <div class="section">
-      <div class="box">
-        <div class="label">TYPE DESCRIPTION</div>
-        <div id="resultDesc" style="white-space:pre-wrap;"></div>
-      </div>
-
-      <div class="box">
-        <div class="label">TENDENCY (REFERENCE)</div>
-        <div class="bars" id="bars"></div>
-        <div class="small" style="margin-top:10px;">※割合は参考です（混ざり方の目安）。結果はメインタイプのみ。</div>
-      </div>
-
-      <div class="footer">
-        田代さん作ってくれてありがとうと<br>
-        みんなで思うようにしよう！
-      </div>
-    </div>
-  </main>
+  <button class="sub" onclick="location.reload()">回答に戻る</button>
+</div>
 
 </div>
 
-<!-- 説明文：JSに埋めず、HTMLに置く（これで環境依存の記号事故が起きない） -->
-<template id="desc-S">
-あなたは、物事を軽く流せないタイプです。
-考え方には一貫性があり、自分の中で大切にしている価値観があります。流行やその場の空気よりも、「自分が納得できるかどうか」を自然と大事にします。
-
-一方で、人に対してはとても丁寧です。優しくて可愛く、気が遣えて素直。マナーもきちんとしていて、相手を雑に扱いません。だからこそ、あなた自身も雑に扱われる場所には長居できません。「自分のことを姫だと思っている」という感覚は、特別扱いを求めるというより、自分を安売りしない自己尊重に近いものです。
-
-家事が苦手だったり、少し物忘れをしてしまうところもありますが、それはあなたの中で思考や感情の世界が大きな比重を占めているからかもしれません。
-
-世界が軽さやノリに流れても、
-あなたは深さを手放さなかった。
-それは、選ばなかったのではなく、
-捨てられなかっただけです。
-</template>
-
-<template id="desc-H">
-あなたは知識があります。
-ただし、結果が追いつかないことも多い。
-
-理論や道具、形から入るのは、覚悟というより防御。
-できなかった時に「ちゃんとやっていた自分」を残したい気持ちが強めです。感情も強く、プライドも高いので、現実を直視するのは少し苦手。
-
-釣りではなかなか結果が出ないのに、
-スーパーで魚の切り身を買って「釣れた風」にしてしまうようなところがあります。
-それは誰かを騙したいからではなく、できなかった自分をそのままにしておけないプライドの表れです。
-
-根はいい人ですが、語りが長く、ウンチクが不快になりやすい。
-できない自分を、知識と道具と体裁で必死に守るタイプです。
-</template>
-
-<template id="desc-M">
-あなたの生活はかなり破壊的です。
-とにかくタバコが最優先で、1日に4,000本吸う勢い。
-「タバコを吸わないと酒が飲めない」と言い出し、
-喫煙所に酒を持っていくのも、あなたにとっては自然な流れです。
-
-毎日なぜか車中泊。
-不便や不健康を問題だと感じる感覚が薄く、
-将来のことは未来の自分に丸投げしています。
-
-ただし、嘘はつけない。
-その分、信用はできる。
-意外と情にも厚く、不器用ながら人を見捨てません。
-社会ルールには従いませんが、
-自分の中の「筋」だけは絶対に曲げないタイプです。
-
-生活は壊れている。
-でも、タバコと筋だけは手放さない。
-破壊的なのに、なぜか信頼だけは残る人です。
-</template>
-
-<template id="desc-R">
-あなたは、面白くてノリがよく、場を一気に盛り上げる力があります。
-一緒にいると楽しく、「いいやつ」だと思われやすいタイプです。
-
-ただし、判断の軸はほぼ感情だけ。
-理論はなく、その場の快・不快で即行動します。
-結果として、言っていることがその時々で変わったり、
-意味のない嘘をついたりします。
-
-それは得をするためでも、
-場をやり過ごすためでもありません。
-深い理由はなく、
-口から出た、というだけの嘘です。
-本人の中では大したことではなく、
-後から振り返っても強い自覚は残りません。
-
-食べ物やお金、人との距離感も感情基準になりやすく、
-食品を大量に残したり、金銭トラブルを起こしたり、
-新人いびりのように、無自覚に人を消耗させてしまうこともあります。
-悪気はありませんが、反省も浅く、同じことを繰り返しがちです。
-
-楽しい。
-でも、近くにいると疲れる。
-感情を制御できず、周囲に撒き散らしながら生きるタイプです。
-</template>
-
-<template id="desc-A">
-あなたは、頭の回転がとても速く、機転が利くタイプです。
-知識量というより、状況把握と判断のスピードが異常に早く、
-考えながら喋り、喋りながら次の手を打っています。
-
-その処理速度のせいで、
-話が噛み合っていない相手や、前提がズレている状況に対して、
-一気に論理で刈り取ってしまうことがあります。
-いわゆるロジハラに見えがちですが、
-本人に悪意はなく、ただ最短で話を通したいだけです。
-
-感情がないわけではありません。
-思いやりもありますし、人の気持ちも理解しています。
-ただし、感情を判断基準にはしません。
-可哀想でも、ズレていれば切る。
-優しくはするが、譲らない。
-その割り切りの早さが、周囲を置き去りにします。
-
-恥がなく、勢いがあり、よく喋る。
-失敗しても引きずらず、反省は短く、次に進みます。
-止まらない頭とスピード感で、
-考える前に人生を突破していくタイプです。
-</template>
-
-<template id="desc-T">
-あなたは、能力が高いから準備する人ではありません。
-むしろその逆で、怖がりで、失敗したくなくて、雑にできないから準備します。
-
-論理派に見られがちですが、感情は普通に強いタイプです。
-ただ、その感情に振り回されるのが嫌で、
-考える・整える・先に段取りを組むことで、
-感情事故を起こさないようにしています。
-
-向上心は高くなく、正直めんどくさがり。
-突き抜けたい欲もあまりありません。
-でも、面白いことや創作は好きで、
-特に「周りを巻き込んで何かをやる」ことに楽しさを感じます。
-
-観察力はそこそこあり、状況も読める。
-だからこそ、無茶はしないし、
-前に出て壊す役より、
-壊れないように成立させる役に自然と回ります。
-
-目立たない。
-尖らない。
-でも、いないと困る。
-
-怖がりで、準備型で、
-安全圏から楽しさを設計するタイプです。
-</template>
-
 <script>
-(function(){
-  var TYPES = {
-    S: { key:"sekai",    name:"セカイさん型", img:"./img/type_1.png", catch:"深く考えすぎるくせに、人にはやさしい人" },
-    T: { key:"tasyo",    name:"田代型",       img:"./img/type_6.png", catch:"怖がりだからこそ、場をちゃんと作る人" },
-    H: { key:"hakogawa", name:"箱川型",       img:"./img/type_3.png", catch:"できない自分を、知識と道具で必死に隠す人" },
-    R: { key:"rarumu",   name:"らるむ型",     img:"./img/type_4.png", catch:"感情を制御できず、周囲に撒き散らす人" },
-    A: { key:"asuka",    name:"あすかさん型", img:"./img/type_5.png", catch:"考える速さで、常識を置き去りにする人" },
-    M: { key:"hemhem",   name:"ヘムヘム型",   img:"./img/type_2.png", catch:"生活は壊すが、筋だけは絶対に曲げない人" }
-  };
+const TYPES = {
+  S:{name:"セカイさん型", img:"img/type_1.png", catch:"思想が深すぎる優しさの人"},
+  T:{name:"田代型", img:"img/type_2.png", catch:"全部考えてから動く観測者"},
+  H:{name:"箱川型", img:"img/type_3.png", catch:"知識先行・形から入る人"},
+  R:{name:"らるむ型", img:"img/type_4.png", catch:"感情が先に爆発する人"},
+  A:{name:"あすかさん型", img:"img/type_5.png", catch:"自由と勢いの化身"},
+  M:{name:"ヘムヘム型", img:"img/type_6.png", catch:"常識より自分ルール"}
+};
 
-  var QUESTIONS = [
-    "場の空気が軽すぎると、少し居心地が悪くなる。",
-    "自分が雑に扱われていると感じたら、理由を説明するより距離を取る。",
-    "深く考えすぎて、人生の難易度を自分で上げている気がする。",
-    "感情で動いた結果、後から「なんでこうなった？」と思うことが多い。",
-    "失敗しない方法を考えるのは、わりと得意だと思う。",
-    "理屈や知識を語っているだけで、少し満足してしまうことがある。",
-    "その場のノリで、特に意味のない嘘をついてしまうことがある。",
-    "楽しいことや面白い企画は、一人でやるより人を巻き込んでやりたい。",
-    "できなかった理由を、条件や環境のせいにしてしまうことがある。",
-    "常識やルールよりも、「今の自分の快・不快」を優先することが多い。",
-    "健康や生活リズムより、今の習慣を優先しがちだ。",
-    "話が遠回りだと感じると、途中で結論を出したくなる。",
-    "できなかった事実よりも、「ちゃんとやっていた感」を残したいと思う。",
-    "自分は、雑に扱われていい存在ではないと思っている。",
-    "新人や立場の弱い人に対して、無自覚に強く出てしまうことがある。",
-    "正直、自分は「普通」ではないと思っている。"
-  ];
+const DESC = {
+  S:"思想が深く、人の気持ちを考えすぎるあまり孤立しやすい。",
+  T:"状況を一歩引いて見てから動く冷静なタイプ。",
+  H:"知識や理論を信じ、形から入る慎重派。",
+  R:"感情が先に出て、後から理屈が追いつくタイプ。",
+  A:"勢いと直感で人生を進める自由人。",
+  M:"社会の枠より自分の感覚を優先するアウトロー。"
+};
 
-  var CHOICES = [
-    {v:5, label:"5：かなりそう思う"},
-    {v:4, label:"4：そう思う"},
-    {v:3, label:"3：どちらでもない"},
-    {v:2, label:"2：そう思わない"},
-    {v:1, label:"1：かなりそう思わない"}
-  ];
+const QUESTIONS = [
+ {q:"感情が顔や態度に出やすい", w:{R:2,A:1}},
+ {q:"その場のノリで動くことが多い", w:{A:2,M:1}},
+ {q:"考えすぎて動けなくなる", w:{S:2,T:1}},
+ {q:"理屈より感覚を信じる", w:{R:1,A:2}},
+ {q:"周囲から変わってると言われる", w:{M:2}}
+];
 
-  function readDesc(typeKey){
-    var tpl = document.getElementById("desc-" + typeKey);
-    if(!tpl) return "";
-    return (tpl.textContent || "").trim();
+const answers = Array(QUESTIONS.length).fill(null);
+
+const quiz = document.getElementById("quiz");
+QUESTIONS.forEach((q,i)=>{
+  const d = document.createElement("div");
+  d.className="question";
+  d.innerHTML = `<p>${i+1}. ${q.q}</p>` +
+    `<div class="options">` +
+    [5,4,3,2,1].map(v=>`
+      <label>
+        <input type="radio" name="q${i}" value="${v}"
+        onchange="answers[${i}]=${v}"> ${v}
+      </label>`).join("") +
+    `</div>`;
+  quiz.appendChild(d);
+});
+
+function showResult(){
+  if(answers.includes(null)){
+    alert("未回答の質問があります");
+    return;
   }
 
-  function scoreFor(qIndex, answerValue){
-    var hi = (answerValue >= 4);
-    var lo = (answerValue <= 2);
-    var add = {S:0,T:0,H:0,R:0,A:0,M:0};
-
-    switch(qIndex){
-      case 0:
-        if(hi){ add.S += 2; }
-        else if(lo){ add.R += 1; add.M += 1; }
-        break;
-      case 1:
-        if(hi){ add.S += 2; }
-        else if(lo){ add.R += 1; }
-        break;
-      case 2:
-        if(hi){ add.S += 2; }
-        else if(lo){ add.A += 1; }
-        break;
-      case 3:
-        if(hi){ add.R += 2; }
-        else if(lo){ add.T += 1; }
-        break;
-      case 4:
-        if(hi){ add.T += 2; }
-        else if(lo){ add.A += 1; }
-        break;
-      case 5:
-        if(hi){ add.H += 2; }
-        else if(lo){ add.S += 1; }
-        break;
-      case 6:
-        if(hi){ add.R += 2; }
-        else if(lo){ add.S += 1; }
-        break;
-      case 7:
-        if(hi){ add.T += 1; add.A += 1; }
-        else if(lo){ add.S += 1; }
-        break;
-      case 8:
-        if(hi){ add.H += 2; }
-        else if(lo){ add.S += 1; }
-        break;
-      case 9:
-        if(hi){ add.R += 1; add.M += 1; }
-        else if(lo){ add.T += 1; }
-        break;
-      case 10:
-        if(hi){ add.M += 2; }
-        else if(lo){ add.T += 1; }
-        break;
-      case 11:
-        if(hi){ add.A += 2; }
-        else if(lo){ add.S += 1; }
-        break;
-      case 12:
-        if(hi){ add.H += 2; }
-        else if(lo){ add.T += 1; }
-        break;
-      case 13:
-        if(hi){ add.S += 2; }
-        else if(lo){ add.R += 1; }
-        break;
-      case 14:
-        if(hi){ add.R += 2; }
-        else if(lo){ add.S += 1; }
-        break;
-      case 15:
-        if(hi){ add.A += 1; add.M += 1; add.S += 1; }
-        else if(lo){ add.T += 1; }
-        break;
+  const score={S:0,T:0,H:0,R:0,A:0,M:0};
+  answers.forEach((v,i)=>{
+    for(const k in QUESTIONS[i].w){
+      score[k]+=v*QUESTIONS[i].w[k];
     }
-    return add;
+  });
+
+  const winner = Object.keys(score).sort((a,b)=>score[b]-score[a])[0];
+  const t = TYPES[winner];
+
+  document.getElementById("typeName").textContent = t.name;
+  document.getElementById("typeImg").src = t.img;
+  document.getElementById("typeCatch").textContent = t.catch;
+  document.getElementById("typeDesc").textContent = DESC[winner];
+
+  const bars = document.getElementById("bars");
+  bars.innerHTML="";
+  const max = Math.max(...Object.values(score));
+  for(const k in score){
+    bars.innerHTML += `
+      <div>${TYPES[k].name}</div>
+      <div class="bar"><span style="width:${Math.round(score[k]/max*100)}%"></span></div>
+    `;
   }
 
-  function calcScores(answers){
-    var totals = {S:0,T:0,H:0,R:0,A:0,M:0};
-    for(var i=0;i<answers.length;i++){
-      var add = scoreFor(i, answers[i]);
-      totals.S += add.S; totals.T += add.T; totals.H += add.H;
-      totals.R += add.R; totals.A += add.A; totals.M += add.M;
-    }
-    return totals;
-  }
+  document.getElementById("result").classList.remove("hidden");
+  window.scrollTo(0,document.body.scrollHeight);
+}
 
-  function pickWinner(totals, answers){
-    var keys = ["S","T","H","R","A","M"];
-    var max = -999999;
-    for(var i=0;i<keys.length;i++){
-      var k = keys[i];
-      if(totals[k] > max) max = totals[k];
-    }
-    var top = [];
-    for(var j=0;j<keys.length;j++){
-      var kk = keys[j];
-      if(totals[kk] === max) top.push(kk);
-    }
-    if(top.length === 1) return top[0];
-
-    var addQ16 = scoreFor(15, answers[15]);
-    var preferred = [];
-    for(var x=0;x<top.length;x++){
-      var t = top[x];
-      if(addQ16[t] > 0) preferred.push(t);
-    }
-    if(preferred.length >= 1) return preferred[0];
-    return top[0];
-  }
-
-  function calcPercent(totals){
-    var keys = ["S","T","H","R","A","M"];
-    var sum = 0;
-    for(var i=0;i<keys.length;i++){ sum += totals[keys[i]]; }
-    var pct = {S:0,T:0,H:0,R:0,A:0,M:0};
-    if(sum <= 0) return pct;
-
-    var tmp = {};
-    for(var j=0;j<keys.length;j++){
-      var k = keys[j];
-      tmp[k] = Math.round((totals[k] / sum) * 100);
-    }
-
-    var total = 0;
-    for(var x=0;x<keys.length;x++){ total += tmp[keys[x]]; }
-
-    keys.sort(function(a,b){ return totals[b] - totals[a]; });
-
-    while(total !== 100){
-      tmp[keys[0]] += (total > 100 ? -1 : 1);
-      total = 0;
-      for(var y=0;y<keys.length;y++){ total += tmp[keys[y]]; }
-    }
-
-    pct.S = tmp.S; pct.T = tmp.T; pct.H = tmp.H; pct.R = tmp.R; pct.A = tmp.A; pct.M = tmp.M;
-    return pct;
-  }
-
-  function renderQuestions(){
-    var root = document.getElementById("questions");
-    root.innerHTML = "";
-
-    for(var i=0;i<QUESTIONS.length;i++){
-      var qBox = document.createElement("div");
-      qBox.className = "q";
-
-      var t = document.createElement("div");
-      t.className = "qtitle";
-      t.textContent = "Q" + (i+1);
-      qBox.appendChild(t);
-
-      var txt = document.createElement("div");
-      txt.className = "qtext";
-      txt.textContent = QUESTIONS[i];
-      qBox.appendChild(txt);
-
-      var choicesWrap = document.createElement("div");
-      choicesWrap.className = "choices";
-
-      for(var c=0;c<CHOICES.length;c++){
-        var label = document.createElement("label");
-        label.className = "choice";
-
-        var input = document.createElement("input");
-        input.type = "radio";
-        input.name = "q" + i;
-        input.value = String(CHOICES[c].v);
-
-        var span = document.createElement("span");
-        span.textContent = CHOICES[c].label;
-
-        label.appendChild(input);
-        label.appendChild(span);
-        choicesWrap.appendChild(label);
-      }
-
-      qBox.appendChild(choicesWrap);
-      root.appendChild(qBox);
-    }
-  }
-
-  function getAnswers(){
-    var ans = [];
-    for(var i=0;i<QUESTIONS.length;i++){
-      var sel = 'input[name="q' + i + '"]:checked';
-      var el = document.querySelector(sel);
-      ans.push(el ? Number(el.value) : null);
-    }
-    return ans;
-  }
-
-  function showResult(winnerKey, totals){
-    var t = TYPES[winnerKey];
-
-    document.getElementById("resultTypeName").textContent = t.name;
-    document.getElementById("resultTypeName2").textContent = t.name;
-
-    var img = document.getElementById("resultImg");
-    img.src = t.img;
-    img.alt = t.name;
-
-    document.getElementById("resultCatch").textContent = t.catch;
-    document.getElementById("resultDesc").textContent = readDesc(winnerKey);
-
-    var pct = calcPercent(totals);
-    var rows = [
-      ["セカイさん型","S"],
-      ["田代型","T"],
-      ["箱川型","H"],
-      ["らるむ型","R"],
-      ["あすかさん型","A"],
-      ["ヘムヘム型","M"]
-    ];
-
-    var bars = document.getElementById("bars");
-    bars.innerHTML = "";
-
-    for(var i=0;i<rows.length;i++){
-      var name = rows[i][0];
-      var k = rows[i][1];
-
-      var row = document.createElement("div");
-      row.className = "bar-row";
-
-      var n = document.createElement("div");
-      n.className = "bar-name";
-      n.textContent = name;
-
-      var track = document.createElement("div");
-      track.className = "bar-track";
-
-      var fill = document.createElement("div");
-      fill.className = "bar-fill";
-      fill.style.width = pct[k] + "%";
-
-      track.appendChild(fill);
-
-      var v = document.createElement("div");
-      v.className = "bar-val";
-      v.textContent = pct[k] + "%";
-
-      row.appendChild(n);
-      row.appendChild(track);
-      row.appendChild(v);
-
-      bars.appendChild(row);
-    }
-
-    document.getElementById("screenQuiz").classList.add("hidden");
-    document.getElementById("screenResult").classList.remove("hidden");
-
-    var url = new URL(window.location.href);
-    url.searchParams.set("type", t.key);
-    url.searchParams.set("S", String(totals.S));
-    url.searchParams.set("T", String(totals.T));
-    url.searchParams.set("H", String(totals.H));
-    url.searchParams.set("R", String(totals.R));
-    url.searchParams.set("A", String(totals.A));
-    url.searchParams.set("M", String(totals.M));
-    history.replaceState(null, "", url.toString());
-
-    document.getElementById("shareInfo").textContent = "";
-  }
-
-  function backToQuiz(){
-    document.getElementById("screenResult").classList.add("hidden");
-    document.getElementById("screenQuiz").classList.remove("hidden");
-  }
-
-  function copyShareLink(){
-    var url = window.location.href;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(function(){
-        document.getElementById("shareInfo").textContent = "リンクをコピーしました。友達に送れます。";
-      }).catch(function(){
-        document.getElementById("shareInfo").textContent = "コピーできませんでした。URLを手動でコピーしてください。";
-      });
-    }else{
-      document.getElementById("shareInfo").textContent = "このブラウザでは自動コピーできません。URLを手動でコピーしてください。";
-    }
-  }
-
-  function restoreFromUrlIfAny(){
-    var p = new URLSearchParams(window.location.search);
-    var type = p.get("type");
-    if(!type) return;
-
-    var winnerKey = null;
-    var keys = ["S","T","H","R","A","M"];
-    for(var i=0;i<keys.length;i++){
-      var k = keys[i];
-      if(TYPES[k].key === type){ winnerKey = k; break; }
-    }
-    if(!winnerKey) return;
-
-    var totals = {
-      S: Number(p.get("S") || 0),
-      T: Number(p.get("T") || 0),
-      H: Number(p.get("H") || 0),
-      R: Number(p.get("R") || 0),
-      A: Number(p.get("A") || 0),
-      M: Number(p.get("M") || 0)
-    };
-
-    showResult(winnerKey, totals);
-  }
-
-  function init(){
-    renderQuestions();
-    restoreFromUrlIfAny();
-
-    document.getElementById("btnResult").addEventListener("click", function(){
-      var answers = getAnswers();
-      var missing = -1;
-      for(var i=0;i<answers.length;i++){
-        if(answers[i] === null){ missing = i; break; }
-      }
-      var warn = document.getElementById("warn");
-      if(missing !== -1){
-        warn.textContent = "Q" + (missing+1) + " が未回答です。";
-        return;
-      }
-      warn.textContent = "";
-
-      var totals = calcScores(answers);
-      var winner = pickWinner(totals, answers);
-      showResult(winner, totals);
-    });
-
-    document.getElementById("btnReset").addEventListener("click", function(){
-      var inputs = document.querySelectorAll('input[type="radio"]');
-      for(var i=0;i<inputs.length;i++){ inputs[i].checked = false; }
-      document.getElementById("warn").textContent = "";
-      history.replaceState(null, "", window.location.pathname);
-    });
-
-    document.getElementById("btnBack").addEventListener("click", backToQuiz);
-    document.getElementById("btnShare").addEventListener("click", copyShareLink);
-  }
-
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", init);
-  }else{
-    init();
-  }
-})();
+function resetAll(){
+  location.reload();
+}
 </script>
+
 </body>
 </html>
