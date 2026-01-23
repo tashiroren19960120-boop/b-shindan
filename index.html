@@ -6,170 +6,323 @@
 <title>コンカフェ界隈（B界隈）性格診断</title>
 
 <style>
-body{
-  margin:0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-  background: radial-gradient(ellipse at top, #2a1245, #05020a);
-  color:#fff;
-}
-.container{
-  max-width:640px;
-  margin:auto;
-  padding:24px;
-}
-h1{
-  font-size:20px;
-  margin-bottom:8px;
-}
-.card{
-  background:rgba(255,255,255,0.06);
-  border-radius:16px;
-  padding:20px;
-  margin-bottom:24px;
-}
-.question{
-  margin-bottom:16px;
-}
-.options label{
-  display:block;
-  padding:6px 0;
-}
-button{
-  border:none;
-  border-radius:20px;
-  padding:10px 16px;
-  font-size:14px;
-  cursor:pointer;
-}
-.primary{ background:#7b3fe4; color:#fff;}
-.sub{ background:#444; color:#fff;}
-.hidden{ display:none; }
-img{
-  max-width:100%;
-  border-radius:16px;
-}
-.bar{
-  height:10px;
-  background:#333;
-  border-radius:6px;
-  overflow:hidden;
-  margin-bottom:8px;
-}
-.bar span{
-  display:block;
-  height:100%;
-  background:#7b3fe4;
-}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    background: radial-gradient(ellipse at top, #2a1245, #05020a);
+    color:#fff;
+  }
+  .container{ max-width:640px; margin:auto; padding:24px; padding-bottom:110px; }
+  h1{ font-size:20px; margin:0 0 8px; }
+  .muted{ opacity:.8; font-size:12px; margin:0 0 16px; line-height:1.6; }
+  .card{
+    background:rgba(255,255,255,0.06);
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    backdrop-filter: blur(6px);
+  }
+  .question{ margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .question:last-child{ border-bottom:none; padding-bottom:0; margin-bottom:0; }
+  .qtitle{ margin:0 0 10px; line-height:1.6; }
+  .options{ display:grid; gap:8px; }
+  .opt{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    cursor:pointer;
+  }
+  .opt:hover{ background:rgba(255,255,255,0.08); }
+  input[type="radio"]{ transform:scale(1.1); }
+  button{
+    border:none;
+    border-radius:999px;
+    padding:12px 16px;
+    font-size:14px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .primary{ background:#7b3fe4; color:#fff;}
+  .sub{ background:#444; color:#fff;}
+  .danger{ background:#7a2334; color:#fff;}
+  .hidden{ display:none; }
+  img{ max-width:100%; border-radius:16px; display:block; margin-top:10px; }
+  .bar{ height:10px; background:#333; border-radius:6px; overflow:hidden; margin:6px 0 12px; }
+  .bar span{ display:block; height:100%; background:#7b3fe4; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.08);
+    font-size:12px;
+    opacity:.95;
+  }
+  .sticky{
+    position:fixed; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.55);
+    backdrop-filter: blur(10px);
+    border-top:1px solid rgba(255,255,255,0.10);
+    padding:12px 14px;
+  }
+  .sticky .inner{ max-width:640px; margin:auto; display:flex; gap:10px; }
+  .grow{ flex:1; }
+  .progressWrap{ margin:12px 0 0; }
+  .progress{
+    height:10px; background:rgba(255,255,255,0.08);
+    border-radius:999px; overflow:hidden;
+  }
+  .progress > div{ height:100%; background:#7b3fe4; width:0%; transition:.2s; }
+  .linkBtn{
+    background:transparent;
+    border:1px solid rgba(255,255,255,.18);
+    color:#fff;
+  }
+  .small{ font-size:12px; opacity:.85; margin-top:8px; line-height:1.6; }
 </style>
 </head>
 
 <body>
 <div class="container">
 
-<h1>🟣 コンカフェ界隈（B界隈）性格診断</h1>
+  <h1>🟣 コンカフェ界隈（B界隈）性格診断</h1>
+  <p class="muted">
+    5択（かなりそう思う〜かなりそう思わない）で回答。<br>
+    ※「全部当てはまる」よりも、<b>普段の自分</b>に近い方で選ぶと精度が上がります。
+  </p>
 
-<div id="quiz" class="card"></div>
+  <div class="card">
+    <div class="row">
+      <div class="pill">回答数：<span id="answeredCount">0</span>/<span id="totalCount">0</span></div>
+      <div class="pill">未回答：<span id="missingCount">0</span></div>
+      <button class="linkBtn" onclick="jumpToFirstMissing()">未回答へジャンプ</button>
+    </div>
 
-<button class="primary" onclick="showResult()">結果を見る</button>
-<button class="sub" onclick="resetAll()">全回答リセット</button>
+    <div class="progressWrap">
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="small">※未回答があると結果が出ません</div>
+    </div>
+  </div>
 
-<div id="result" class="card hidden">
-  <h2>あなたのタイプは――</h2>
-  <h1 id="typeName"></h1>
-  <img id="typeImg" src="">
-  <p id="typeCatch"></p>
-  <h3>TYPE DESCRIPTION</h3>
-  <p id="typeDesc"></p>
+  <div id="quiz" class="card"></div>
 
-  <h3>TENDENCY</h3>
-  <div id="bars"></div>
+  <div id="result" class="card hidden">
+    <h2 style="margin:0 0 6px;">あなたのタイプは――</h2>
+    <h1 id="typeName" style="margin:0 0 6px;"></h1>
+    <div id="subType" class="pill hidden" style="margin:8px 0 0;"></div>
+    <img id="typeImg" src="" alt="">
+    <p id="typeCatch" style="margin:10px 0 0;"></p>
 
-  <button class="sub" onclick="location.reload()">回答に戻る</button>
+    <h3>TYPE DESCRIPTION</h3>
+    <p id="typeDesc"></p>
+
+    <h3>TENDENCY</h3>
+    <div id="bars"></div>
+
+    <div class="row">
+      <button class="sub grow" onclick="backToQuiz()">回答に戻る</button>
+      <button class="danger" onclick="resetAll()">全回答リセット</button>
+    </div>
+  </div>
+
 </div>
 
+<div class="sticky">
+  <div class="inner">
+    <button class="primary grow" onclick="showResult()">結果を見る</button>
+    <button class="sub" onclick="resetAll()">リセット</button>
+  </div>
 </div>
 
 <script>
+/** タイプ定義 */
 const TYPES = {
   S:{name:"セカイさん型", img:"img/type_1.png", catch:"思想が深すぎる優しさの人"},
-  T:{name:"田代型", img:"img/type_2.png", catch:"全部考えてから動く観測者"},
-  H:{name:"箱川型", img:"img/type_3.png", catch:"知識先行・形から入る人"},
+  T:{name:"田代型",   img:"img/type_2.png", catch:"全部考えてから動く観測者"},
+  H:{name:"箱川型",   img:"img/type_3.png", catch:"知識先行・形から入る人"},
   R:{name:"らるむ型", img:"img/type_4.png", catch:"感情が先に爆発する人"},
   A:{name:"あすかさん型", img:"img/type_5.png", catch:"自由と勢いの化身"},
   M:{name:"ヘムヘム型", img:"img/type_6.png", catch:"常識より自分ルール"}
 };
 
 const DESC = {
-  S:"思想が深く、人の気持ちを考えすぎるあまり孤立しやすい。",
-  T:"状況を一歩引いて見てから動く冷静なタイプ。",
-  H:"知識や理論を信じ、形から入る慎重派。",
-  R:"感情が先に出て、後から理屈が追いつくタイプ。",
-  A:"勢いと直感で人生を進める自由人。",
-  M:"社会の枠より自分の感覚を優先するアウトロー。"
+  S:"思想が深く、他人の痛みや違和感を拾いすぎるタイプ。優しさは本物だが、理解者が少ないと孤独になりやすい。",
+  T:"状況を一歩引いて観察し、最適解を作ってから動くタイプ。急なノリより“整った動線”が好き。",
+  H:"知識・段取り・正しさを信じるタイプ。形から入ることで安心するが、ハマると沼が深い。",
+  R:"感情が先に出るタイプ。熱量で空気を動かせるが、あとで自分でも驚くことがある。",
+  A:"直感と勢いで人生を進めるタイプ。失敗も含めて面白さに変換できるが、予定はよく壊れる。",
+  M:"社会の枠より自分ルール優先タイプ。タフでブレないが、周囲に“説明コスト”を要求しがち。"
 };
 
+/** 5択ラベル */
+const LIKERT = [
+  {v:5, t:"かなりそう思う"},
+  {v:4, t:"そう思う"},
+  {v:3, t:"どちらでもない"},
+  {v:2, t:"そう思わない"},
+  {v:1, t:"かなりそう思わない"},
+];
+
+/**
+ * 質問：
+ * w = 加点（そのまま）
+ * rev=true の場合は「思わないほど加点」(スコアを 6-v に反転)
+ */
 const QUESTIONS = [
- {q:"感情が顔や態度に出やすい", w:{R:2,A:1}},
- {q:"その場のノリで動くことが多い", w:{A:2,M:1}},
- {q:"考えすぎて動けなくなる", w:{S:2,T:1}},
- {q:"理屈より感覚を信じる", w:{R:1,A:2}},
- {q:"周囲から変わってると言われる", w:{M:2}}
+  {q:"感情が顔や態度に出やすい", w:{R:2,A:1}},
+  {q:"その場のノリで動くことが多い", w:{A:2,M:1}},
+  {q:"考えすぎて動けなくなることがある", w:{S:2,T:1}},
+  {q:"理屈より感覚を信じる", w:{A:2,R:1}},
+  {q:"周囲から『変わってる』と言われがち", w:{M:2}},
+  {q:"人の発言の“前提”が気になって仕方ない", w:{S:2,T:1}},
+  {q:"一回落ち着いて全体像を見てから話したい", w:{T:2,S:1}},
+  {q:"準備や段取りがないと不安になる", w:{H:2,T:1}},
+  {q:"まず形（装備・知識・ルール）を揃えてから行きたい", w:{H:2}},
+  {q:"テンションが上がると勢いで喋り倒す", w:{R:2,A:1}},
+  {q:"場の空気が良くない時、気づいてしまう", w:{S:2,T:1}},
+  {q:"『普通こうだよね』と言われると逆に燃える", w:{M:2,A:1}},
+  {q:"自由にやってるように見えて、実は繊細", w:{S:2,R:1}},
+  {q:"予定が崩れても、とりあえず笑って進められる", w:{A:2,M:1}},
+  {q:"人と距離を取るのは、嫌いだからではない", w:{S:2,T:1}},
+  // 逆転項目（思わないほど加点）
+  {q:"突発の誘いでも基本イケる（断る理由がない）", w:{T:2,H:1}, rev:true},
+  {q:"周囲の目やルールは、まあまあ気になる", w:{M:2,A:1}, rev:true},
+  {q:"感情よりも理屈で説明できる方が安心する", w:{R:2,A:1}, rev:true},
+  {q:"知らないことでも勢いでとりあえずやってみる", w:{H:2,T:1}, rev:true}
 ];
 
 const answers = Array(QUESTIONS.length).fill(null);
 
 const quiz = document.getElementById("quiz");
-QUESTIONS.forEach((q,i)=>{
+const totalCountEl = document.getElementById("totalCount");
+const answeredCountEl = document.getElementById("answeredCount");
+const missingCountEl = document.getElementById("missingCount");
+const progressBar = document.getElementById("progressBar");
+
+totalCountEl.textContent = QUESTIONS.length;
+
+/** 描画 */
+QUESTIONS.forEach((item,i)=>{
   const d = document.createElement("div");
   d.className="question";
-  d.innerHTML = `<p>${i+1}. ${q.q}</p>` +
-    `<div class="options">` +
-    [5,4,3,2,1].map(v=>`
-      <label>
-        <input type="radio" name="q${i}" value="${v}"
-        onchange="answers[${i}]=${v}"> ${v}
-      </label>`).join("") +
-    `</div>`;
+  d.id = `qblock${i}`;
+  d.innerHTML = `
+    <p class="qtitle">${i+1}. ${item.q}${item.rev ? "（逆転項目）" : ""}</p>
+    <div class="options">
+      ${LIKERT.map(o=>`
+        <label class="opt">
+          <input type="radio" name="q${i}" value="${o.v}">
+          <span>${o.t}</span>
+        </label>
+      `).join("")}
+    </div>
+  `;
   quiz.appendChild(d);
+
+  // イベント：クリックで回答を保存
+  d.querySelectorAll(`input[name="q${i}"]`).forEach(r=>{
+    r.addEventListener("change", ()=>{
+      answers[i] = Number(r.value);
+      updateProgress();
+    });
+  });
 });
+
+function updateProgress(){
+  const answered = answers.filter(v=>v!==null).length;
+  answeredCountEl.textContent = answered;
+  missingCountEl.textContent = QUESTIONS.length - answered;
+  const pct = Math.round(answered / QUESTIONS.length * 100);
+  progressBar.style.width = pct + "%";
+}
+
+updateProgress();
+
+function jumpToFirstMissing(){
+  const idx = answers.findIndex(v=>v===null);
+  if(idx === -1){
+    alert("未回答はありません");
+    return;
+  }
+  document.getElementById(`qblock${idx}`).scrollIntoView({behavior:"smooth", block:"start"});
+}
 
 function showResult(){
   if(answers.includes(null)){
-    alert("未回答の質問があります");
+    alert("未回答の質問があります（未回答へジャンプで飛べます）");
+    jumpToFirstMissing();
     return;
   }
 
   const score={S:0,T:0,H:0,R:0,A:0,M:0};
+
   answers.forEach((v,i)=>{
-    for(const k in QUESTIONS[i].w){
-      score[k]+=v*QUESTIONS[i].w[k];
+    const q = QUESTIONS[i];
+    const vv = q.rev ? (6 - v) : v; // 逆転
+    for(const k in q.w){
+      score[k] += vv * q.w[k];
     }
   });
 
-  const winner = Object.keys(score).sort((a,b)=>score[b]-score[a])[0];
+  // 1位・2位まで出して「サブタイプ」を表示（診断っぽくする）
+  const sorted = Object.keys(score).sort((a,b)=>score[b]-score[a]);
+  const winner = sorted[0];
+  const runner = sorted[1];
+
   const t = TYPES[winner];
 
   document.getElementById("typeName").textContent = t.name;
   document.getElementById("typeImg").src = t.img;
+  document.getElementById("typeImg").alt = t.name;
   document.getElementById("typeCatch").textContent = t.catch;
   document.getElementById("typeDesc").textContent = DESC[winner];
+
+  const subType = document.getElementById("subType");
+  if(score[runner] > 0 && (score[winner] - score[runner]) <= Math.max(6, Math.round(score[winner]*0.08))){
+    subType.classList.remove("hidden");
+    subType.textContent = `サブ傾向：${TYPES[runner].name}`;
+  }else{
+    subType.classList.add("hidden");
+    subType.textContent = "";
+  }
 
   const bars = document.getElementById("bars");
   bars.innerHTML="";
   const max = Math.max(...Object.values(score));
-  for(const k in score){
+  for(const k of sorted){
+    const pct = Math.round(score[k]/max*100);
     bars.innerHTML += `
-      <div>${TYPES[k].name}</div>
-      <div class="bar"><span style="width:${Math.round(score[k]/max*100)}%"></span></div>
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
+        <div>${TYPES[k].name}</div>
+        <div style="opacity:.8;font-size:12px;">${score[k]}</div>
+      </div>
+      <div class="bar"><span style="width:${pct}%"></span></div>
     `;
   }
 
   document.getElementById("result").classList.remove("hidden");
-  window.scrollTo(0,document.body.scrollHeight);
+  document.getElementById("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function backToQuiz(){
+  document.getElementById("result").classList.add("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
 }
 
 function resetAll(){
-  location.reload();
+  if(!confirm("全回答をリセットします。よろしいですか？")) return;
+  // ラジオ解除
+  QUESTIONS.forEach((_,i)=>{
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(r=>r.checked=false);
+  });
+  // 配列初期化
+  for(let i=0;i<answers.length;i++) answers[i]=null;
+  updateProgress();
+  backToQuiz();
 }
 </script>
 
